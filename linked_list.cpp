@@ -1,102 +1,110 @@
 #include <iostream>
 
 class Node {
-	public:
-		Node(int value, Node* next) {
-			m_next = next;
-			m_value = value;
-		}
-
-		int m_value;
-		Node* m_next;
+public:
+	Node(int value, Node* next) : m_value(value), m_next(next) {}
+	int m_value;
+	Node* m_next;
 };
 
 class LinkedList {
-	public:
-		LinkedList() {
-			m_head = nullptr;
+public:
+	LinkedList() : m_head(nullptr) {}
 
+	~LinkedList() {
+		while (m_head != nullptr) {
+			Node* temp = m_head;
+			m_head = m_head->m_next;
+			delete temp;
+		}
+	}
+
+	void pushToFront(int value) {
+		m_head = new Node(value, m_head);
+	}
+
+	void pushToBack(int value) {
+		Node* lastNode = new Node(value, nullptr);
+		if (m_head == nullptr) {
+			m_head = lastNode;
+			return;
+		}
+		Node* curr = m_head;
+		while (curr->m_next != nullptr) {
+			curr = curr->m_next;
+		}
+		curr->m_next = lastNode;
+	}
+
+	void addNode(int value) {
+		if (m_head == nullptr || value <= m_head->m_value) {
+			pushToFront(value);
+			return;
+		}
+		Node* curr = m_head;
+		while (curr->m_next != nullptr && curr->m_next->m_value < value) {
+			curr = curr->m_next;
+		}
+		curr->m_next = new Node(value, curr->m_next);
+	}
+
+	void printList() const {
+		Node* curr = m_head;
+		while (curr != nullptr) {
+			std::cout << curr->m_value << "\n";
+			curr = curr->m_next;
+		}
+	}
+
+	void removeNode(int value) {
+		if (m_head == nullptr) return;
+
+		if (m_head->m_value == value) {
+			Node* toDelete = m_head;
+			m_head = m_head->m_next;
+			delete toDelete;
+			return;
 		}
 
-		void pushToFront(int value) {
-			Node* dummy = new Node(value, m_head);
-			m_head = dummy;
-				
+		Node* curr = m_head;
+		while (curr->m_next != nullptr && curr->m_next->m_value != value) {
+			curr = curr->m_next;
 		}
 
-		void pushToBack(int value) {
-			Node* prevLastNode = m_head;
-
-			while (prevLastNode != nullptr) {
-				prevLastNode = prevLastNode->m_next;
-			}
-
-			Node* lastNode = new Node(value, nullptr);
-			prevLastNode->m_next = lastNode;
-
+		if (curr->m_next != nullptr) {
+			Node* toDelete = curr->m_next;
+			curr->m_next = curr->m_next->m_next;
+			delete toDelete;
 		}
+	}
 
-		void addNode(int value) {
-			if (m_head == nullptr) {
-				pushToFront(value);
-			} else if (value < m_head->m_value) {
-				pushToFront(value);
-			} else {
-				Node* tempNode = m_head;
-					while(tempNode->m_next != nullptr) {
-						if (value > tempNode->m_value && value < tempNode->m_next->m_value)
-							break;
-						tempNode = tempNode->m_next;
-					}
-
-				Node* newNode = new Node(value, tempNode->m_next);
-				tempNode->m_next = newNode;
+	std::size_t findNodeCount(int value) const {
+		std::size_t count = 0;
+		Node* curr = m_head;
+		while (curr != nullptr) {
+			if (curr->m_value == value) {
+				++count;
 			}
+			curr = curr->m_next;
 		}
+		return count;
+	}
 
-		void printList() {
-			Node* tempNode = m_head;
-			while (tempNode != nullptr) {
-				std::cout << tempNode->m_value << "\n";
-				tempNode = tempNode->m_next;
-			}
-		}
-
-		void removeNode(int value) {
-			Node* tempNode = m_head;
-			if (tempNode->m_value == value) {
-				m_head = m_head->m_next;
-			}
-
-			while (tempNode != nullptr) {
-				if (tempNode->m_next != nullptr && tempNode->m_next->m_value == value)
-					break;
-
-				tempNode = tempNode->m_next;
-			}
-
-			if (tempNode != nullptr) {
-				tempNode->m_next = tempNode->m_next->m_next;
-			}
-
-		}
-
-	private:
-		Node* m_head;
-
+private:
+	Node* m_head;
 };
 
 int main() {
-
 	LinkedList ll;
 	ll.addNode(1);
 	ll.addNode(2);
 	ll.addNode(3);
 	ll.addNode(1);
 
+	std::size_t x = ll.findNodeCount(1);
+	std::cout << "Count of 1s: " << x << "\n---\n";
+
 	ll.removeNode(1);
-
 	ll.printList();
-
 	return 0;
 }
