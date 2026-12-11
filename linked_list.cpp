@@ -19,6 +19,20 @@ public:
 		}
 	}
 
+	// connection
+	void makeCircle(Node* hd) {
+		if (!hd) {
+			return;
+		}
+
+		Node* curr = hd;
+		while (curr->m_next != nullptr) {
+			curr = curr->m_next;	
+		}
+		curr->m_next = hd;
+
+	}
+
 	void pushToFront(int value) {
 		m_head = new Node(value, m_head);
 	}
@@ -90,6 +104,7 @@ public:
 		return count;
 	}
 
+
 private:
 	Node* m_head;
 };
@@ -100,11 +115,20 @@ int main() {
 	ll.addNode(2);
 	ll.addNode(3);
 	ll.addNode(1);
+	ll.addNode(1);
+	ll.addNode(2);
+	ll.addNode(3);
+	ll.addNode(1);
+	ll.addNode(1);
+	ll.addNode(2);
+	ll.addNode(3);
+	ll.addNode(1);
+
 
 	std::size_t x = ll.findNodeCount(1);
 	std::cout << "Count of 1s: " << x << "\n---\n";
-
-	ll.removeNode(1);
 	ll.printList();
 	return 0;
 }
+
+
