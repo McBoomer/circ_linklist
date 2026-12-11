@@ -1,3 +1,4 @@
+#include <cstddef>
 #include <iostream>
 
 class Node {
@@ -13,7 +14,6 @@ public:
 
     ~LinkedList() {
         if (m_head == nullptr) return;
-
         Node* curr = m_head->m_next;
         while (curr != nullptr && curr != m_head) {
             Node* temp = curr;
@@ -23,7 +23,7 @@ public:
         delete m_head;
         m_head = nullptr;
     }
-
+    // make circlular   .
     void makeCircle() {
         if (!m_head) return;
         Node* curr = m_head;
@@ -34,7 +34,22 @@ public:
     }
 
     void pushToFront(int value) {
+        if (m_head == nullptr) {
+            m_head = new Node(value, nullptr);
+            return;
+        }
+
+        Node* curr = m_head;
+        while (curr->m_next != nullptr && curr->m_next != m_head) {
+            curr = curr->m_next;
+        }
+
+        bool isCircular = (curr->m_next == m_head);
         m_head = new Node(value, m_head);
+
+        if (isCircular) {
+            curr->m_next = m_head;
+        }
     }
 
     void pushToBack(int value) {
